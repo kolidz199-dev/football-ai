@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>⚽️ توقع مباراة بالذكاء الاصطناعي</title>
+  <style>
+    body {
+      font-family: "Tajawal", sans-serif;
+      background: linear-gradient(135deg, #0b132b, #1c2541);
+      color: white;
+      text-align: center;
+      padding: 30px;
+    }
+    h1 {
+      color: #f4d35e;
+    }
+    .container {
+      max-width: 500px;
+      margin: auto;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 0 10px rgba(255,255,255,0.2);
+    }
+    input {
+      width: 80%;
+      padding: 10px;
+      margin: 10px 0;
+      border: none;
+      border-radius: 10px;
+      text-align: center;
+      font-size: 16px;
+    }
+    button {
+      background: #f4d35e;
+      color: #1c2541;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      margin-top: 10px;
+      transition: 0.3s;
+    }
+    button:hover {
+      background: #ee964b;
+      transform: scale(1.05);
+    }
+    #result {
+      margin-top: 20px;
+      font-size: 18px;
+      line-height: 1.8;
+      background: rgba(255,255,255,0.1);
+      border-radius: 10px;
+      padding: 15px;
+    }
+  </style>
+</head>
+<body>
+  <h1>⚽️ توقع مباراة بالذكاء الاصطناعي</h1>
+  <div class="container">
+    <input type="text" id="team1" placeholder="الفريق الأول (مثلاً: الجزائر)">
+    <input type="text" id="team2" placeholder="الفريق الثاني (مثلاً: زيمبابوي)">
+    <br>
+    <button onclick="getPrediction()">🎯 توليد التوقع</button>
+    <div id="result"></div>
+  </div>
+
+  <script>
+    async function getPrediction() {
+      const team1 = document.getElementById("team1").value.trim();
+      const team2 = document.getElementById("team2").value.trim();
+      const resultDiv = document.getElementById("result");
+
+      if (!team1 || !team2) {
+        resultDiv.innerHTML = "⚠️ يرجى إدخال اسم الفريقين أولاً.";
+        return;
+      }
+
+      resultDiv.innerHTML = "⏳ جاري التحليل...";
+
+      try {
+        // 🌐 الرابط الذكي: يعمل محليًا أو بعد النشر على الإنترنت
+        const baseURL = window.location.hostname.includes("localhost")
+          ? "http://localhost:5000"
+          : "https://football-ai.onrender.com"; // ← غيّر هذا بعد النشر على Render
+
+        const res = await fetch(`${baseURL}/predict`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ team1, team2 })
+        });
+
+        if (!res.ok) {
+          resultDiv.innerHTML = "❌ حدث خطأ أثناء الاتصال بالخادم.";
+          return;
+        }
+
+        const data = await res.json();
+        resultDiv.innerHTML = data.reply || "❌ لم يتم الحصول على رد.";
+      } catch (err) {
+        console.error(err);
+        resultDiv.innerHTML = "🚨 تعذر الاتصال بالخادم.";
+      }
+    }
+  </script>
+</body>
+</html>
